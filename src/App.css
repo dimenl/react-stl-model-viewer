@@ -1,0 +1,197 @@
+.app {
+  display: grid;
+  gap: 2rem;
+  padding: 2.5rem clamp(1rem, 4vw, 3rem) 3rem;
+  max-width: 1200px;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+.app-viewer {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.app-header h1 {
+  margin: 0;
+  font-size: clamp(2rem, 3vw, 2.75rem);
+  letter-spacing: -0.01em;
+  color: #f8fafc;
+}
+
+.app-header p {
+  margin: 0.35rem 0 0;
+  max-width: 58ch;
+  color: rgba(203, 213, 225, 0.85);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.viewer-shell {
+  position: relative;
+  border-radius: 20px;
+  overflow: hidden;
+  background: radial-gradient(circle at 20% -10%, rgba(56, 189, 248, 0.35), transparent),
+    radial-gradient(circle at 80% 120%, rgba(129, 140, 248, 0.35), transparent),
+    #0b1120;
+  box-shadow:
+    0 30px 60px -35px rgba(15, 23, 42, 0.95),
+    0 20px 45px -20px rgba(59, 130, 246, 0.35);
+  min-height: 420px;
+  height: clamp(420px, 50vw, 560px);
+  aspect-ratio: 16 / 10;
+}
+
+.viewer-shell > div {
+  width: 100%;
+  height: 100%;
+}
+
+.viewer-actions {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  flex-wrap: wrap;
+  color: rgba(148, 163, 184, 0.85);
+  font-size: 0.95rem;
+}
+
+.toggle-selection {
+  padding: 0.65rem 1.3rem;
+  border-radius: 12px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(59, 130, 246, 0.15);
+  color: #e2e8f0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: border-color 160ms ease, background 160ms ease, transform 160ms ease;
+}
+
+.toggle-selection:hover {
+  border-color: rgba(96, 165, 250, 0.65);
+  background: rgba(59, 130, 246, 0.25);
+  transform: translateY(-1px);
+}
+
+.app-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.panel {
+  background: rgba(15, 23, 42, 0.82);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  border-radius: 18px;
+  padding: 1.5rem;
+  backdrop-filter: blur(14px);
+  color: rgba(226, 232, 240, 0.92);
+  box-shadow: inset 0 1px 0 rgba(248, 250, 252, 0.02);
+}
+
+.panel h2,
+.panel h3 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #e2e8f0;
+}
+
+.panel > p {
+  margin: 0.5rem 0 1.25rem;
+  color: rgba(148, 163, 184, 0.9);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.panel--secondary {
+  padding: 1.25rem 1.35rem;
+}
+
+.file-input {
+  display: grid;
+  gap: 0.6rem;
+  font-size: 0.95rem;
+  color: rgba(226, 232, 240, 0.92);
+}
+
+.file-input input[type='file'] {
+  position: relative;
+  border: 1px dashed rgba(148, 163, 184, 0.4);
+  border-radius: 12px;
+  padding: 0.85rem 1rem;
+  color: rgba(203, 213, 225, 0.85);
+  background: rgba(30, 41, 59, 0.45);
+  cursor: pointer;
+  transition: border-color 160ms ease, background 160ms ease;
+}
+
+.file-input input[type='file']:hover {
+  border-color: rgba(125, 211, 252, 0.7);
+  background: rgba(30, 64, 175, 0.35);
+}
+
+.secondary {
+  margin-top: 1rem;
+  width: 100%;
+  padding: 0.75rem 1.2rem;
+  border-radius: 12px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: transparent;
+  color: rgba(226, 232, 240, 0.96);
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.015em;
+  cursor: pointer;
+  transition: border-color 160ms ease, transform 160ms ease;
+}
+
+.secondary:hover {
+  border-color: rgba(96, 165, 250, 0.75);
+  transform: translateY(-1px);
+}
+
+.metrics {
+  display: grid;
+  gap: 0.9rem;
+  margin: 1rem 0 0;
+}
+
+.metrics div {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.metrics dt {
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: rgba(148, 163, 184, 0.75);
+}
+
+.metrics dd {
+  margin: 0;
+  font-family: 'JetBrains Mono', SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace;
+  font-size: 0.95rem;
+  color: #f8fafc;
+}
+
+.placeholder {
+  margin: 0.75rem 0 0;
+  font-size: 0.95rem;
+  color: rgba(148, 163, 184, 0.85);
+}
+
+@media (min-width: 960px) {
+  .app {
+    grid-template-columns: minmax(0, 2.1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .viewer-shell {
+    min-height: 520px;
+  }
+}
