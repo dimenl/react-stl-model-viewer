@@ -77,6 +77,20 @@ function toTuple(vec: THREE.Vector3): [number, number, number] {
   return [vec.x, vec.y, vec.z]
 }
 
+function alignQuat(from: THREE.Vector3, to: THREE.Vector3) {
+  const a = from.clone().normalize()
+  const b = to.clone().normalize()
+  const dot = a.dot(b)
+
+  if (dot < -0.999999) {
+    const axis = new THREE.Vector3(1, 0, 0) // deterministic fallback
+    if (Math.abs(a.dot(axis)) > 0.999) axis.set(0, 0, 1)
+    return new THREE.Quaternion().setFromAxisAngle(axis, Math.PI)
+  }
+
+  return new THREE.Quaternion().setFromUnitVectors(a, b)
+}
+
 function placeOnFloor(object: THREE.Object3D) {
   object.position.set(0, 0, 0)
   object.updateMatrixWorld(true)
@@ -156,6 +170,7 @@ function StlModelContent({
 
   const groupRef = useRef<THREE.Group>(null)
   const meshRef = useRef<THREE.Mesh>(null)
+  const baseQuatRef = useRef(new THREE.Quaternion())
   const previousVerticesRef = useRef<number[]>([])
   const boundingEdges = useMemo(() => {
     if (!geometry.boundingBox) {
@@ -182,12 +197,10 @@ function StlModelContent({
 
     const srcUp = axisToVec[modelUpAxis].clone().normalize()
     const dstUp = new THREE.Vector3(0, 1, 0)
-    const q = new THREE.Quaternion().setFromUnitVectors(srcUp, dstUp)
-
-    groupRef.current.quaternion.copy(q)
+    const base = new THREE.Quaternion().setFromUnitVectors(srcUp, dstUp)
 
     if (initialRotation) {
-      const q2 = new THREE.Quaternion().setFromEuler(
+      const qInit = new THREE.Quaternion().setFromEuler(
         new THREE.Euler(
           initialRotation[0],
           initialRotation[1],
@@ -195,8 +208,11 @@ function StlModelContent({
           'XYZ'
         )
       )
-      groupRef.current.quaternion.multiply(q2)
+      base.multiply(qInit)
     }
+
+    baseQuatRef.current.copy(base)
+    groupRef.current.quaternion.copy(base)
 
     placeOnFloor(groupRef.current)
   }, [
@@ -319,30 +335,27 @@ function StlModelContent({
     tempNormal.copy(event.face.normal).applyMatrix3(normalMatrix).normalize()
 
     const targetDown = new THREE.Vector3(0, -1, 0)
-    const rotationQuat = new THREE.Quaternion().setFromUnitVectors(
-      tempNormal,
-      targetDown
-    )
+    const delta = alignQuat(tempNormal, targetDown)
 
-    groupRef.current.applyQuaternion(rotationQuat)
+    const next = baseQuatRef.current.clone().multiply(delta)
+    groupRef.current.quaternion.copy(next)
     placeOnFloor(groupRef.current)
 
     if (onFaceSelect) {
+      const modelQ = baseQuatRef.current.clone().invert().multiply(next).normalize()
+      const e = new THREE.Euler().setFromQuaternion(modelQ, "XYZ")
+
       onFaceSelect({
         faceIndex: event.faceIndex ?? -1,
         normal: toTuple(tempNormal),
         orientation: {
-          quaternion: groupRef.current.quaternion.toArray() as [
+          quaternion: modelQ.toArray() as [
             number,
             number,
             number,
             number,
           ],
-          euler: [
-            groupRef.current.rotation.x,
-            groupRef.current.rotation.y,
-            groupRef.current.rotation.z,
-          ],
+          euler: [e.x, e.y, e.z],
           position: toTuple(groupRef.current.position),
         },
       })
