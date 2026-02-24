@@ -61,6 +61,8 @@ export function Example() {
 | `showGrid` | `boolean` | Show or hide the ground grid helper (defaults to `true`). |
 | `showAxes` | `boolean` | Show or hide an axes helper (defaults to `false`). |
 | `enableFaceSelection` | `boolean` | Disable to turn off hover highlighting and face alignment (defaults to `true`). |
+| `modelUpAxis` | `'x'` \| `'y'` \| `'z'` \| `'-x'` \| `'-y'` \| `'-z'` | Which axis represents "up" in the STL file. Defaults to `'y'`. |
+| `initialRotation` | `[number, number, number]` | Optional initial rotation Euler angles `[x, y, z]` to apply before centering/grounding. |
 | `onFaceSelect` | `(event: FaceSelectionEvent) => void` | Invoked when a face is clicked and flattened. |
 | `onLoad` | `(info: { boundingBox }) => void` | Called once the STL geometry loads, returning min/max/size vectors. |
 

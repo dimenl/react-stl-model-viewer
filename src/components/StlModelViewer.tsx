@@ -24,6 +24,8 @@ export type FaceSelectionEvent = {
   orientation: OrientationInfo
 }
 
+export type ModelUpAxis = 'x' | 'y' | 'z' | '-x' | '-y' | '-z'
+
 export type StlModelViewerProps = {
   modelUrl?: string
   file?: File | Blob
@@ -34,6 +36,8 @@ export type StlModelViewerProps = {
   showAxes?: boolean
   orbitControls?: boolean
   enableFaceSelection?: boolean
+  modelUpAxis?: ModelUpAxis
+  initialRotation?: [number, number, number]
   onFaceSelect?: (event: FaceSelectionEvent) => void
   onLoad?: (info: { boundingBox: BoundingBoxInfo }) => void
   className?: string
@@ -46,12 +50,23 @@ type StlModelContentProps = {
   highlightColor: string
   showAxes: boolean
   enableFaceSelection: boolean
+  modelUpAxis?: ModelUpAxis
+  initialRotation?: [number, number, number]
   onFaceSelect?: (event: FaceSelectionEvent) => void
   onLoad?: (info: { boundingBox: BoundingBoxInfo }) => void
 }
 
 const defaultBaseColor = '#d1d5db'
 const defaultHighlightColor = '#f97316'
+
+const axisToVec: Record<ModelUpAxis, THREE.Vector3> = {
+  x: new THREE.Vector3(1, 0, 0),
+  y: new THREE.Vector3(0, 1, 0),
+  z: new THREE.Vector3(0, 0, 1),
+  '-x': new THREE.Vector3(-1, 0, 0),
+  '-y': new THREE.Vector3(0, -1, 0),
+  '-z': new THREE.Vector3(0, 0, -1),
+}
 
 const tempBox = new THREE.Box3()
 const tempCenter = new THREE.Vector3()
@@ -132,6 +147,8 @@ function StlModelContent({
   highlightColor,
   showAxes,
   enableFaceSelection,
+  modelUpAxis = 'y',
+  initialRotation,
   onFaceSelect,
   onLoad,
 }: StlModelContentProps) {
@@ -162,8 +179,33 @@ function StlModelContent({
     if (!groupRef.current) {
       return
     }
+
+    const srcUp = axisToVec[modelUpAxis].clone().normalize()
+    const dstUp = new THREE.Vector3(0, 1, 0)
+    const q = new THREE.Quaternion().setFromUnitVectors(srcUp, dstUp)
+
+    groupRef.current.quaternion.copy(q)
+
+    if (initialRotation) {
+      const q2 = new THREE.Quaternion().setFromEuler(
+        new THREE.Euler(
+          initialRotation[0],
+          initialRotation[1],
+          initialRotation[2],
+          'XYZ'
+        )
+      )
+      groupRef.current.quaternion.multiply(q2)
+    }
+
     placeOnFloor(groupRef.current)
-  }, [geometry])
+  }, [
+    geometry,
+    modelUpAxis,
+    initialRotation?.[0],
+    initialRotation?.[1],
+    initialRotation?.[2],
+  ])
 
   useEffect(() => {
     if (!onLoad || !geometry.boundingBox) {
@@ -339,6 +381,8 @@ export function StlModelViewer({
   showAxes = false,
   orbitControls = true,
   enableFaceSelection = true,
+  modelUpAxis = 'y',
+  initialRotation,
   onFaceSelect,
   onLoad,
   className,
@@ -410,6 +454,8 @@ export function StlModelViewer({
             highlightColor={highlightColor}
             showAxes={showAxes}
             enableFaceSelection={enableFaceSelection}
+            modelUpAxis={modelUpAxis}
+            initialRotation={initialRotation}
             onFaceSelect={onFaceSelect}
             onLoad={onLoad}
           />
