@@ -337,7 +337,8 @@ function StlModelContent({
     const targetDown = new THREE.Vector3(0, -1, 0)
     const delta = alignQuat(tempNormal, targetDown)
 
-    const next = baseQuatRef.current.clone().multiply(delta)
+    const next = groupRef.current.quaternion.clone()
+    next.premultiply(delta)
     groupRef.current.quaternion.copy(next)
     placeOnFloor(groupRef.current)
 
